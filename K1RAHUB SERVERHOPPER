@@ -1,0 +1,195 @@
+-- K1RA SCRIPT | STEAL A BRAINROT
+-- FEATURES: Auto Server Hop, Rare Brainrot Detector, One-Click Activation, Continuous Run
+-- BRAINROT LIST: All OG & Secret Brainrots | EXCLUDES ALL BRAINROT GODS
+
+-- SERVICES
+local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local Workspace = game:GetService("Workspace")
+
+-- VARIABLES
+local LocalPlayer = Players.LocalPlayer
+local PlaceId = game.PlaceId
+local Active = false
+local HopCooldown = 3 -- Seconds between hops
+local CheckDelay = 5 -- Seconds between server checks
+
+-- LIST OF ALL TARGET BRAINROTS (OG + SECRET | NO BRAINROT GODS)
+local TargetBrainrots = {
+    -- OG TIER
+    "Strawberry Elephant",
+    "Meowl",
+    "Headless Horseman",
+    "Skibidi Toilet",
+    -- SECRET TIER
+    "Griffin",
+    "Hydra Dragon Cannelloni",
+    "Dragon Gingerini",
+    "Dragon Cannelloni",
+    "Love Love Bear",
+    "Hydra Bunny",
+    "Bunny and Eggy",
+    "Cerberus",
+    "Celestial Pegasus",
+    "Popcuru and Fizzuru",
+    "Rosey and Teddy",
+    "Capitano Moby",
+    "Cooki and Milki",
+    "Burguro and Fryuro",
+    "Ketupat Bros",
+    "Reinito Sleighito",
+    "Fortunu and Cashuru",
+    "Los Amigos",
+    "La Secret Combinasion",
+    "Foxini Lanternini",
+    "Fragrama and Chocrama",
+    "La Casa Boo",
+    "La Food Combinasion",
+    "Boppin Bunny",
+    "Spooky and Pumpky",
+    "Hokka Horloge",
+    "Ventoliero Pavonero",
+    "Quackini Snackini",
+    "Cloverat Clapat",
+    "Chillin Chili",
+    "Money Money Reindeer",
+    "Chipso and Queso",
+    "Los Primos",
+    "Esok Sekolah",
+    "Tictac Sahur"
+}
+
+-- NOTIFICATION FUNCTION
+local function Notify(Title, Message, Duration)
+    StarterGui:SetCore("SendNotification", {
+        Title = "K1RA | " .. Title,
+        Text = Message,
+        Duration = Duration or 3
+    })
+end
+
+-- CHECK IF SERVER HAS ANY TARGET BRAINROTS
+local function ScanServerForBrainrots()
+    local FoundBrainrots = {}
+    
+    -- Scans common storage locations and player bases
+    local ScanLocations = {
+        ReplicatedStorage:FindFirstChild("Brainrots"),
+        ReplicatedStorage:FindFirstChild("ServerItems"),
+        ReplicatedStorage:FindFirstChild("Collectibles"),
+        Workspace:FindFirstChild("Bases"),
+        Workspace:FindFirstChild("BrainrotSpawns")
+    }
+
+    -- Also scan every player's base
+    for _, Player in pairs(Players:GetPlayers()) do
+        table.insert(ScanLocations, Workspace:FindFirstChild(Player.Name .. "Base"))
+    end
+
+    -- Search through all locations
+    for _, Location in pairs(ScanLocations) do
+        if Location then
+            for _, Item in pairs(Location:GetDescendants()) do
+                if table.find(TargetBrainrots, Item.Name) then
+                    table.insert(FoundBrainrots, Item.Name)
+                end
+            end
+        end
+    end
+
+    -- Remove duplicates
+    local UniqueFound = {}
+    for _, Name in pairs(FoundBrainrots) do
+        if not table.find(UniqueFound, Name) then
+            table.insert(UniqueFound, Name)
+        end
+    end
+
+    return UniqueFound
+end
+
+-- SERVER HOP FUNCTION
+local function ServerHop()
+    if not Active then return end
+    Notify("HOPPING", "No good Brainrots found. Moving to new server...", 3)
+    task.wait(HopCooldown)
+    TeleportService:Teleport(PlaceId, LocalPlayer)
+end
+
+-- MAIN LOOP
+local function StartK1RA()
+    if Active then
+        Notify("WARNING", "Already running! Stop first if you want to restart.", 3)
+        return
+    end
+
+    Active = true
+    Notify("ACTIVATED", "✅ K1RA is now running. Searching for good servers...", 4)
+
+    while Active do
+        task.wait(CheckDelay)
+
+        local Found = ScanServerForBrainrots()
+
+        if #Found > 0 then
+            -- Found good stuff, show list and stop searching
+            Notify("GOOD SERVER FOUND 🎉", "Found " .. #Found .. " valuable Brainrots:\n• " .. table.concat(Found, "\n• "), 7)
+            Active = false
+            break
+        else
+            -- Nothing good, hop server
+            Notify("EMPTY SERVER ❌", "No high-tier or secret Brainrots detected.", 3)
+            ServerHop()
+        end
+    end
+end
+
+-- STOP FUNCTION
+local function StopK1RA()
+    Active = false
+    Notify("STOPPED", "🛑 K1RA has been turned off.", 3)
+end
+
+-- CREATE UI
+local ScreenGui = Instance.new("ScreenGui")
+local StartButton = Instance.new("TextButton")
+local StopButton = Instance.new("TextButton")
+
+ScreenGui.Name = "K1RA_Interface"
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- START BUTTON
+StartButton.Name = "StartButton"
+StartButton.Parent = ScreenGui
+StartButton.BackgroundColor3 = Color3.new(0.15, 0.7, 0.3)
+StartButton.Position = UDim2.new(0.02, 0, 0.85, 0)
+StartButton.Size = UDim2.new(0.16, 0, 0.05, 0)
+StartButton.Font = Enum.Font.GothamBold
+StartButton.Text = "ACTIVATE K1RA"
+StartButton.TextColor3 = Color3.new(1, 1, 1)
+StartButton.TextSize = 14
+StartButton.BorderSizePixel = 0
+StartButton.AutoButtonColor = true
+
+-- STOP BUTTON
+StopButton.Name = "StopButton"
+StopButton.Parent = ScreenGui
+StopButton.BackgroundColor3 = Color3.new(0.7, 0.15, 0.15)
+StopButton.Position = UDim2.new(0.02, 0, 0.91, 0)
+StopButton.Size = UDim2.new(0.16, 0, 0.05, 0)
+StopButton.Font = Enum.Font.GothamBold
+StopButton.Text = "STOP K1RA"
+StopButton.TextColor3 = Color3.new(1, 1, 1)
+StopButton.TextSize = 14
+StopButton.BorderSizePixel = 0
+StopButton.AutoButtonColor = true
+
+-- BUTTON FUNCTIONS
+StartButton.MouseButton1Click:Connect(StartK1RA)
+StopButton.MouseButton1Click:Connect(StopK1RA)
+
+-- LOAD MESSAGE
+Notify("LOADED", "📜 K1RA ready! Click ACTIVATE to start searching.", 5)
